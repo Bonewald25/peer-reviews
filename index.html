@@ -491,11 +491,12 @@ function renderPeers(){
     ${others.map(m=>{
       const checked=S.rev.peers.includes(m);
       const disabled=!checked&&sel>=max;
-      return`<label class="peer-cb ${disabled?'dis':''}" ${disabled?'':''} onclick="${disabled?'event.preventDefault()':'togglePeer(\''+eAttr(m)+'\')'}">
-        <input type="checkbox" ${checked?'checked':''} ${disabled?'disabled':''} onclick="event.stopPropagation()">
+      return`<div class="peer-cb ${disabled?'dis':''}" onclick="${disabled?'':`togglePeer('${eAttr(m)}')`}">
+        <input type="checkbox" ${checked?'checked':''} ${disabled?'disabled':''}
+          style="pointer-events:none;width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;">
         <div class="avatar">${initials(m)}</div>
         <span style="font-size:14px;font-weight:500;">${esc(m)}</span>
-      </label>`;
+      </div>`;
     }).join('')}
     <div class="btn-row" style="margin-top:12px;">
       <button class="btn-primary" onclick="startReview()">Start reviewing →</button>
