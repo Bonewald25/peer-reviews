@@ -1,0 +1,43 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.0",
+  "id": "a4f8c2d1-3b7e-4f90-8a12-bc3456def789",
+  "packageName": "nl.buas.peerreview",
+  "developer": {
+    "name": "BUas",
+    "websiteUrl": "https://YOUR-DOMAIN-HERE",
+    "privacyUrl": "https://YOUR-DOMAIN-HERE",
+    "termsOfUseUrl": "https://YOUR-DOMAIN-HERE"
+  },
+  "name": {
+    "short": "Peer Review",
+    "full": "Anonymous Peer Review"
+  },
+  "description": {
+    "short": "Anonymous peer reviews for student teams",
+    "full": "Students rate and give anonymous feedback to their teammates. Teachers set up sessions, share a link, collect submission codes, and view aggregated results."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#BA7517",
+  "staticTabs": [
+    {
+      "entityId": "peer-review-main",
+      "name": "Peer Review",
+      "contentUrl": "https://YOUR-DOMAIN-HERE/index.html",
+      "websiteUrl": "https://YOUR-DOMAIN-HERE/index.html",
+      "scopes": ["personal", "team", "groupchat"]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "YOUR-DOMAIN-HERE"
+  ],
+  "showLoadingIndicator": true
+}

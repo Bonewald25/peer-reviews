@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Peer Review</title>
+  <style>
+    :root {
+      --bg:#ffffff;--bg2:#f7f7f5;--bg3:#eeeeec;
+      --text:#1a1a1a;--text2:#555550;--text3:#99998f;
+      --border:rgba(0,0,0,0.10);--border2:rgba(0,0,0,0.18);
+      --accent:#BA7517;--accent-l:#FAEEDA;--accent-d:#633806;
+      --danger:#a32d2d;--danger-bg:#FCEBEB;
+      --success:#0f6e56;--success-bg:#E1F5EE;
+      --info:#185FA5;--info-bg:#E6F1FB;
+      --r:8px;--rl:12px;
+    }
+    @media(prefers-color-scheme:dark){:root{
+      --bg:#1c1c1e;--bg2:#2a2a2d;--bg3:#38383c;
+      --text:#f0f0ee;--text2:#aaaaa5;--text3:#66665f;
+      --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.18);
+      --accent:#EF9F27;--accent-l:#3a2c10;--accent-d:#FAC775;
+      --danger:#e24b4a;--danger-bg:#2c1515;
+      --success:#1D9E75;--success-bg:#0a2420;
+      --info:#85B7EB;--info-bg:#0c2540;
+    }}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;min-height:100vh;}
+    #app{max-width:620px;margin:0 auto;padding:0 16px 48px;}
+
+    .header{padding:18px 0 0;margin-bottom:18px;}
+    .header h1{font-size:18px;font-weight:600;}
+    .header .sub{font-size:13px;color:var(--text2);margin-top:2px;}
+
+    .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;}
+    .tab{padding:9px 14px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);cursor:pointer;font-size:13px;font-weight:400;margin-bottom:-1px;white-space:nowrap;flex-shrink:0;}
+    .tab.active{border-bottom-color:var(--text);color:var(--text);font-weight:500;}
+    .tab:hover:not(.active){color:var(--text);}
+
+    .lbl{display:block;font-size:13px;color:var(--text2);margin-bottom:5px;}
+    .field{margin-bottom:16px;}
+    input[type=text],input[type=number],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit;outline:none;appearance:none;}
+    input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+    textarea{resize:vertical;line-height:1.5;}
+
+    .btn{padding:9px 18px;border-radius:var(--r);cursor:pointer;font-size:14px;font-weight:500;border:none;transition:opacity .15s;}
+    .btn-primary{background:var(--text);color:var(--bg);}
+    .btn-primary:hover{opacity:.85;}
+    .btn-primary:disabled{opacity:.4;cursor:default;}
+    .btn-secondary{background:transparent;border:1px solid var(--border2);color:var(--text2);}
+    .btn-secondary:hover{background:var(--bg2);color:var(--text);}
+    .btn-danger{background:transparent;border:1px solid var(--danger);color:var(--danger);}
+    .btn-danger:hover{background:var(--danger-bg);}
+    .btn-copy{background:var(--accent-l);color:var(--accent-d);border:none;padding:7px 14px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;}
+    .btn-copy:hover{opacity:.85;}
+    .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+
+    .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;margin-bottom:12px;}
+    .avatar{width:38px;height:38px;border-radius:50%;background:var(--info-bg);color:var(--info);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;}
+    .avatar-lg{width:52px;height:52px;font-size:18px;}
+
+    /* Stars */
+    .stars{display:flex;gap:4px;}
+    .star{font-size:26px;cursor:pointer;color:var(--border2);line-height:1;transition:color .1s;user-select:none;}
+    .star.on{color:var(--accent);}
+    .criterion-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+    .criterion-lbl{font-size:13px;color:var(--text2);flex:1;}
+
+    /* Badge grid */
+    .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+    .badge-option{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--r);cursor:pointer;transition:all .15s;background:var(--bg);}
+    .badge-option:hover{border-color:var(--accent);background:var(--accent-l);}
+    .badge-option.selected{border-color:var(--accent);background:var(--accent-l);color:var(--accent-d);}
+    .badge-emoji{font-size:20px;line-height:1;}
+    .badge-lbl{font-size:13px;font-weight:500;}
+
+    /* Peer selector */
+    .peer-checkbox{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;cursor:pointer;user-select:none;}
+    .peer-checkbox input{width:18px;height:18px;cursor:pointer;accent-color:var(--accent);}
+    .peer-checkbox:hover{background:var(--bg2);}
+    .peer-checkbox.disabled-opt{opacity:.45;cursor:default;}
+    .peer-checkbox.disabled-opt:hover{background:var(--bg);}
+
+    /* Progress stepper */
+    .step-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+    .step-pill{background:var(--accent-l);color:var(--accent-d);font-size:12px;font-weight:600;padding:3px 10px;border-radius:10px;}
+    .step-name{font-size:17px;font-weight:600;}
+
+    /* Word count */
+    .wc-bar{display:flex;justify-content:space-between;align-items:center;margin-top:5px;}
+    .wc-counter{font-size:12px;color:var(--text3);}
+    .wc-counter.ok{color:var(--success);}
+
+    /* Notices */
+    .error{background:var(--danger-bg);color:var(--danger);border-radius:var(--r);padding:9px 12px;font-size:13px;margin-bottom:14px;}
+    .notice{background:var(--info-bg);color:var(--info);border-radius:var(--r);padding:9px 12px;font-size:13px;margin-bottom:14px;}
+    .success-notice{background:var(--success-bg);color:var(--success);border-radius:var(--r);padding:9px 12px;font-size:13px;margin-bottom:14px;}
+    .session-bar{background:var(--bg2);border-radius:var(--r);padding:9px 12px;font-size:13px;color:var(--text2);margin-bottom:18px;}
+
+    /* Results */
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+    .metric{background:var(--bg2);border-radius:var(--r);padding:12px;text-align:center;}
+    .metric-val{font-size:22px;font-weight:600;}
+    .metric-lbl{font-size:12px;color:var(--text2);margin-top:2px;}
+    .bar-row{margin-bottom:9px;}
+    .bar-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:3px;}
+    .bar-bg{background:var(--bg3);border-radius:4px;height:7px;}
+    .bar-fill{background:var(--accent);border-radius:4px;height:7px;}
+    .feedback-item{font-size:13px;color:var(--text2);font-style:italic;border-left:2px solid var(--border2);padding:6px 10px;margin-bottom:6px;border-radius:0 var(--r) var(--r) 0;background:var(--bg2);}
+    .badge-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:500;margin:3px;background:var(--accent-l);color:var(--accent-d);}
+    .badge-pill-from{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px;font-size:13px;background:var(--bg);}
+    .section-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin:12px 0 6px;}
+    .divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+    .score-big{font-size:20px;font-weight:600;}
+    .score-sm{font-size:12px;font-weight:400;color:var(--text2);}
+    .badge-info{display:inline-block;background:var(--info-bg);color:var(--info);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500;}
+
+    /* Personal report codes list */
+    .report-code-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);}
+    .report-code-name{font-size:14px;font-weight:500;min-width:110px;}
+    .report-code-val{font-family:monospace;font-size:11px;color:var(--text3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+    /* My report */
+    .report-score-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+    .report-badge-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+
+    /* Submitted */
+    .submitted-center{text-align:center;padding:40px 16px;}
+    .big-icon{font-size:52px;margin-bottom:12px;}
+
+    /* Code box */
+    .code-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-family:monospace;font-size:11px;word-break:break-all;color:var(--text2);margin:8px 0;line-height:1.5;max-height:90px;overflow-y:auto;}
+    .url-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-size:13px;word-break:break-all;color:var(--text2);margin:8px 0;}
+
+    .hint{font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.5;}
+    .feedback-prompt{font-size:12px;color:var(--text3);margin-bottom:6px;font-style:italic;}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+
+const BADGES=[
+  {emoji:'🎯',label:'Sharp focus'},
+  {emoji:'💡',label:'Great ideas'},
+  {emoji:'🤝',label:'Team player'},
+  {emoji:'📢',label:'Clear communicator'},
+  {emoji:'🔧',label:'Problem solver'},
+  {emoji:'⚡',label:'Goes above and beyond'},
+  {emoji:'🎨',label:'Creative approach'},
+  {emoji:'🏆',label:'Inspires others'},
+];
+const DEFAULT_CRITERIA=['Contribution to the project','Communication with the team','Reliability and follow-through','Quality of work'];
+
+// ── Helpers ──────────────────────────────────────────────────────────
+function uid(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}
+function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s))));}
+function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:0;}
+function initials(n){return n.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function wc(t){return t.trim().split(/\s+/).filter(Boolean).length;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true;}catch{return false;}}
+function showCopied(id){const el=document.getElementById(id);if(el){el.style.display='inline';setTimeout(()=>el.style.display='none',2000);}}
+
+// ── State ─────────────────────────────────────────────────────────────
+const S={
+  view:'setup',
+  session:null,
+  shareUrl:'',
+  // Setup
+  setup:{teamName:'',members:'',criteria:DEFAULT_CRITERIA.join('\n'),maxPeers:5,minWords:30,error:'',done:false},
+  // Review (multi-step)
+  rev:{step:'name',reviewer:'',peers:[],peerIdx:0,reviews:{},error:'',code:null},
+  // Results
+  res:{input:'',parsed:[],error:'',reportCodes:null,confirmReset:false},
+  // My report
+  rpt:{input:'',data:null,error:''},
+};
+
+// ── URL routing ───────────────────────────────────────────────────────
+function readHash(){
+  const h=window.location.hash;
+  if(h.startsWith('#s=')){
+    try{S.session=dec(h.slice(3));S.view='review';}catch{S.view='setup';}
+  }else if(h==='#results'){S.view='results';}
+  else{S.view='setup';}
+}
+function setView(v){
+  S.view=v;S.res.confirmReset=false;
+  if(v==='setup')window.location.hash='';
+  else if(v==='results')window.location.hash='results';
+  else if(v==='review'&&S.session)window.location.hash='s='+enc(S.session);
+  else if(v==='report')window.location.hash='report';
+  render();
+}
+
+// ── Setup ─────────────────────────────────────────────────────────────
+function createSession(){
+  const members=S.setup.members.split(/[\n,]+/).map(m=>m.trim()).filter(Boolean);
+  const criteria=S.setup.criteria.split('\n').map(c=>c.trim()).filter(Boolean);
+  if(!S.setup.teamName.trim()){S.setup.error='Please enter a team name.';render();return;}
+  if(members.length<2){S.setup.error='Please enter at least 2 student names.';render();return;}
+  if(criteria.length<1){S.setup.error='Please enter at least 1 criterion.';render();return;}
+  if(S.setup.maxPeers<1){S.setup.error='Max peers must be at least 1.';render();return;}
+  if(S.setup.minWords<5){S.setup.error='Minimum words must be at least 5.';render();return;}
+  S.setup.error='';
+  const session={id:uid(),teamName:S.setup.teamName.trim(),members,criteria,maxPeers:Number(S.setup.maxPeers),minWords:Number(S.setup.minWords)};
+  S.session=session;
+  S.shareUrl=window.location.origin+window.location.pathname+'#s='+enc(session);
+  S.setup.done=true;
+  render();
+}
+
+// ── Review ────────────────────────────────────────────────────────────
+function togglePeer(name){
+  const r=S.rev;
+  if(r.peers.includes(name)){
+    r.peers=r.peers.filter(p=>p!==name);
+  }else{
+    if(r.peers.length>=S.session.maxPeers)return;
+    r.peers=[...r.peers,name];
+  }
+  render();
+}
+
+function startReview(){
+  if(S.rev.peers.length===0){S.rev.error='Please select at least one peer to review.';render();return;}
+  S.rev.error='';S.rev.peerIdx=0;S.rev.step='reviewing';
+  render();
+}
+
+function currentPeer(){return S.rev.peers[S.rev.peerIdx];}
+
+function setPeerScore(peer,critIdx,val){
+  if(!S.rev.reviews[peer])S.rev.reviews[peer]={scores:{},feedback:'',badge:null};
+  S.rev.reviews[peer].scores[critIdx]=val;
+  render();
+}
+
+function setPeerBadge(peer,badge){
+  if(!S.rev.reviews[peer])S.rev.reviews[peer]={scores:{},feedback:'',badge:null};
+  S.rev.reviews[peer].badge=badge;
+  render();
+}
+
+function updateFeedback(peer,val){
+  if(!S.rev.reviews[peer])S.rev.reviews[peer]={scores:{},feedback:'',badge:null};
+  S.rev.reviews[peer].feedback=val;
+  // live update word counter without full re-render
+  const cnt=document.getElementById('wc-counter');
+  if(cnt){
+    const words=wc(val);
+    const min=S.session.minWords;
+    cnt.textContent=words+' / '+min+' words min';
+    cnt.className='wc-counter'+(words>=min?' ok':'');
+  }
+}
+
+function peerReviewValid(peer){
+  const r=S.rev.reviews[peer]||{};
+  const allScores=S.session.criteria.every((_,i)=>r.scores&&r.scores[i]);
+  const enoughWords=wc(r.feedback||'')>=S.session.minWords;
+  const hasBadge=!!r.badge;
+  return allScores&&enoughWords&&hasBadge;
+}
+
+function nextPeer(){
+  const peer=currentPeer();
+  if(!peerReviewValid(peer)){
+    const r=S.rev.reviews[peer]||{};
+    if(!S.session.criteria.every((_,i)=>r.scores&&r.scores[i])){S.rev.error='Please fill in all star ratings.';render();return;}
+    if(wc(r.feedback||'')<S.session.minWords){S.rev.error=`Written feedback needs at least ${S.session.minWords} words.`;render();return;}
+    if(!r.badge){S.rev.error='Please select a badge for this peer.';render();return;}
+  }
+  S.rev.error='';
+  if(S.rev.peerIdx<S.rev.peers.length-1){S.rev.peerIdx++;render();}
+  else{submitAllReviews();}
+}
+
+function prevPeer(){
+  S.rev.error='';
+  if(S.rev.peerIdx>0){S.rev.peerIdx--;render();}
+  else{S.rev.step='peers';render();}
+}
+
+function submitAllReviews(){
+  const payload={sid:S.session.id,ts:Date.now(),reviews:{}};
+  for(const p of S.rev.peers){
+    const r=S.rev.reviews[p]||{};
+    payload.reviews[p]={scores:r.scores||{},feedback:r.feedback||'',badge:r.badge||null};
+  }
+  S.rev.code=enc(payload);
+  S.rev.step='done';
+  render();
+}
+
+// ── Results ───────────────────────────────────────────────────────────
+function parseSubmissions(){
+  if(!S.session){S.res.error='No session active. Use Setup first.';render();return;}
+  const tokens=S.res.input.trim().split(/\s+/).filter(Boolean);
+  const parsed=[];let bad=0;
+  for(const t of tokens){
+    try{const o=dec(t);if(o.sid!==S.session.id){bad++;continue;}parsed.push(o);}catch{bad++;}
+  }
+  S.res.error=bad>0?`${bad} code(s) could not be read — they may belong to a different session.`:'';
+  S.res.parsed=parsed;
+  S.res.reportCodes=null;
+  render();
+}
+
+function computeResults(){
+  if(!S.session||!S.res.parsed.length)return null;
+  const res={};
+  for(const m of S.session.members){
+    res[m]={criteriaScores:S.session.criteria.map(()=>[]),feedbacks:[],badgesReceived:[]};
+  }
+  for(const sub of S.res.parsed){
+    for(const[m,d]of Object.entries(sub.reviews||{})){
+      if(!res[m])continue;
+      S.session.criteria.forEach((_,i)=>{if(d.scores&&d.scores[i])res[m].criteriaScores[i].push(Number(d.scores[i]));});
+      if(d.feedback&&d.feedback.trim())res[m].feedbacks.push(d.feedback.trim());
+      if(d.badge)res[m].badgesReceived.push({badge:d.badge,from:'(anonymous)'});
+    }
+  }
+  return res;
+}
+
+function generatePersonalCodes(){
+  const results=computeResults();
+  if(!results){return;}
+  // For personal codes, badge givers need to be traced back
+  // We rebuild with actual reviewer tracking
+  const tracked={};
+  for(const m of S.session.members){
+    tracked[m]={criteriaScores:S.session.criteria.map(()=>[]),feedbacks:[],badges:[]};
+  }
+  for(const sub of S.res.parsed){
+    // We don't store reviewer name in submission, so badges show as anonymous to teacher too
+    // Only the personal code encodes badge givers — but since we don't know who submitted what,
+    // badges in personal codes are also anonymous unless reviewer identified themselves.
+    // For now: badges show emoji+label only (anonymous) — consistent with privacy model.
+    for(const[m,d]of Object.entries(sub.reviews||{})){
+      if(!tracked[m])continue;
+      S.session.criteria.forEach((_,i)=>{if(d.scores&&d.scores[i])tracked[m].criteriaScores[i].push(Number(d.scores[i]));});
+      if(d.feedback&&d.feedback.trim())tracked[m].feedbacks.push(d.feedback.trim());
+      if(d.badge)tracked[m].badges.push(d.badge);
+    }
+  }
+  const codes={};
+  for(const m of S.session.members){
+    const t=tracked[m];
+    const report={
+      type:'report',name:m,sid:S.session.id,teamName:S.session.teamName,
+      criteria:S.session.criteria,
+      criteriaAvgs:S.session.criteria.map((_,i)=>avg(t.criteriaScores[i])),
+      reviewCount:t.criteriaScores[0]?.length||0,
+      feedbacks:t.feedbacks,
+      badges:t.badges,
+    };
+    codes[m]=enc(report);
+  }
+  S.res.reportCodes=codes;
+  render();
+}
+
+// ── My Report ─────────────────────────────────────────────────────────
+function loadReport(){
+  const t=S.rpt.input.trim();
+  if(!t){S.rpt.error='Please paste your personal report code.';render();return;}
+  try{
+    const d=dec(t);
+    if(d.type!=='report'){S.rpt.error='This does not look like a personal report code.';render();return;}
+    S.rpt.data=d;S.rpt.error='';
+  }catch{S.rpt.error='Could not read this code. Make sure you copied it completely.';}
+  render();
+}
+
+// ── Render: Setup ─────────────────────────────────────────────────────
+function renderSetup(){
+  if(S.setup.done&&S.shareUrl)return`
+    <div class="success-notice">Session created. Share the link below with your students in Teams.</div>
+    <div class="field">
+      <label class="lbl">Student link — post this in your Teams channel</label>
+      <div class="url-box" id="share-url">${esc(S.shareUrl)}</div>
+      <div class="btn-row">
+        <button class="btn-copy" onclick="doCopyShare()">Copy link</button>
+        <span id="copy-ok" style="font-size:13px;color:var(--success);display:none;">Copied!</span>
+      </div>
+    </div>
+    <hr class="divider">
+    <p class="hint">Students open the link → fill in reviews → get a <strong>submission code</strong> → paste it back in the Teams chat thread.<br>You then collect all codes and paste them in the <strong>Results</strong> tab.</p>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="setView('results')">Go to Results →</button>
+      <button class="btn-secondary" onclick="resetSetup()">New session</button>
+    </div>`;
+
+  return`
+    <p class="hint">Set up a peer review session. You'll get a shareable link to post in Teams.</p>
+    ${S.setup.error?`<div class="error">${esc(S.setup.error)}</div>`:''}
+    <div class="field">
+      <label class="lbl">Team / session name</label>
+      <input type="text" placeholder="e.g. Group 4 — Block 3" value="${esc(S.setup.teamName)}" oninput="S.setup.teamName=this.value;S.setup.error=''">
+    </div>
+    <div class="field">
+      <label class="lbl">Student names <small style="color:var(--text3)">(one per line or comma-separated)</small></label>
+      <textarea rows="6" placeholder="Alice&#10;Bob&#10;Charlie&#10;Diana&#10;Eve" oninput="S.setup.members=this.value;S.setup.error=''">${esc(S.setup.members)}</textarea>
+    </div>
+    <div class="field">
+      <label class="lbl">Review criteria <small style="color:var(--text3)">(one per line)</small></label>
+      <textarea rows="5" oninput="S.setup.criteria=this.value;S.setup.error=''">${esc(S.setup.criteria)}</textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div>
+        <label class="lbl">Max peers to review per student</label>
+        <input type="number" min="1" max="20" value="${S.setup.maxPeers}" oninput="S.setup.maxPeers=this.value">
+      </div>
+      <div>
+        <label class="lbl">Min words for written feedback</label>
+        <input type="number" min="5" max="500" value="${S.setup.minWords}" oninput="S.setup.minWords=this.value">
+      </div>
+    </div>
+    <button class="btn-primary" onclick="createSession()">Create session &amp; get link</button>
+    ${S.session?`<button class="btn-secondary" style="margin-left:8px;" onclick="setView('review')">Back to current session</button>`:''}`;
+}
+
+function resetSetup(){
+  S.session=null;S.shareUrl='';
+  S.setup={teamName:'',members:'',criteria:DEFAULT_CRITERIA.join('\n'),maxPeers:5,minWords:30,error:'',done:false};
+  S.rev={step:'name',reviewer:'',peers:[],peerIdx:0,reviews:{},error:'',code:null};
+  S.res={input:'',parsed:[],error:'',reportCodes:null,confirmReset:false};
+  window.location.hash='';render();
+}
+
+// ── Render: Review ────────────────────────────────────────────────────
+function renderReview(){
+  if(!S.session)return`<div class="notice">No session found. Ask your teacher to share the session link.</div>`;
+  const r=S.rev;
+  switch(r.step){
+    case'name':return renderRevName();
+    case'peers':return renderRevPeers();
+    case'reviewing':return renderRevPeer();
+    case'done':return renderRevDone();
+  }
+}
+
+function renderRevName(){return`
+  <div class="session-bar">Session: <strong style="color:var(--text)">${esc(S.session.teamName)}</strong></div>
+  ${S.rev.error?`<div class="error">${esc(S.rev.error)}</div>`:''}
+  <div class="field">
+    <label class="lbl">Who are you?</label>
+    <select onchange="S.rev.reviewer=this.value;S.rev.error='';render()">
+      <option value="">— Select your name —</option>
+      ${S.session.members.map(m=>`<option value="${esc(m)}" ${S.rev.reviewer===m?'selected':''}>${esc(m)}</option>`).join('')}
+    </select>
+  </div>
+  ${S.rev.reviewer?`<button class="btn-primary" onclick="S.rev.step='peers';S.rev.peers=[];render()">Continue →</button>`:''}
+`;}
+
+function renderRevPeers(){
+  const max=S.session.maxPeers;
+  const sel=S.rev.peers.length;
+  const others=S.session.members.filter(m=>m!==S.rev.reviewer);
+  return`
+    <div class="session-bar">Reviewing as: <strong style="color:var(--text)">${esc(S.rev.reviewer)}</strong></div>
+    <p class="hint">Select the teammates you worked with most closely. You can review up to <strong>${max}</strong> people.</p>
+    ${S.rev.error?`<div class="error">${esc(S.rev.error)}</div>`:''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="lbl" style="margin:0;">Select peers to review</span>
+      <span style="font-size:13px;color:${sel>=max?'var(--accent)':'var(--text2)'};">${sel} / ${max} selected</span>
+    </div>
+    ${others.map(m=>{
+      const checked=S.rev.peers.includes(m);
+      const disabled=!checked&&sel>=max;
+      return`<label class="peer-checkbox ${disabled?'disabled-opt':''}" ${disabled?'':'onclick="togglePeer(\''+m.replace(/'/g,"\\'")+'\')"'}>
+        <input type="checkbox" ${checked?'checked':''} ${disabled?'disabled':''} onclick="event.stopPropagation();if(!${disabled})togglePeer('${m.replace(/'/g,"\\'")}')">
+        <div class="avatar">${initials(m)}</div>
+        <span style="font-size:14px;font-weight:500;">${esc(m)}</span>
+      </label>`;
+    }).join('')}
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn-primary" onclick="startReview()">Start reviewing →</button>
+      <button class="btn-secondary" onclick="S.rev.step='name';render()">Back</button>
+    </div>`;
+}
+
+function renderRevPeer(){
+  const peer=currentPeer();
+  const idx=S.rev.peerIdx;
+  const total=S.rev.peers.length;
+  const rev=S.rev.reviews[peer]||{scores:{},feedback:'',badge:null};
+  const words=wc(rev.feedback||'');
+  const minW=S.session.minWords;
+  return`
+    <div class="step-header">
+      <div class="avatar avatar-lg">${initials(peer)}</div>
+      <div>
+        <div class="step-name">${esc(peer)}</div>
+        <span class="step-pill">Peer ${idx+1} of ${total}</span>
+      </div>
+    </div>
+    ${S.rev.error?`<div class="error">${esc(S.rev.error)}</div>`:''}
+
+    <div class="card">
+      <div class="section-lbl">Star ratings</div>
+      ${S.session.criteria.map((c,i)=>`
+        <div class="criterion-row">
+          <span class="criterion-lbl">${esc(c)}</span>
+          <div class="stars">${[1,2,3,4,5].map(v=>`<span class="star ${(rev.scores[i]||0)>=v?'on':''}" onclick="setPeerScore('${esc(peer)}',${i},${v})">★</span>`).join('')}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="section-lbl">Written feedback</div>
+      <p class="feedback-prompt">Describe this person's contribution to the team. What are they doing well, and what is one concrete thing they could improve?</p>
+      <textarea rows="5" id="feedback-ta"
+        placeholder="Write your feedback here…"
+        oninput="updateFeedback('${peer.replace(/'/g,"\\'")}',this.value)"
+        style="font-size:14px;">${esc(rev.feedback||'')}</textarea>
+      <div class="wc-bar">
+        <span id="wc-counter" class="wc-counter ${words>=minW?'ok':''}">${words} / ${minW} words min</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-lbl">Award a badge</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:8px;">Choose one badge that best describes this person's strength.</p>
+      <div class="badge-grid">
+        ${BADGES.map(b=>`
+          <div class="badge-option ${rev.badge&&rev.badge.emoji===b.emoji?'selected':''}" onclick="setPeerBadge('${peer.replace(/'/g,"\\'")}',${JSON.stringify(b)})">
+            <span class="badge-emoji">${b.emoji}</span>
+            <span class="badge-lbl">${esc(b.label)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="nextPeer()">${idx<total-1?'Next peer →':'Submit all reviews'}</button>
+      <button class="btn-secondary" onclick="prevPeer()">← Back</button>
+    </div>`;
+}
+
+function renderRevDone(){return`
+  <div class="submitted-center">
+    <div class="big-icon">✓</div>
+    <p style="font-weight:600;font-size:17px;margin-bottom:8px;">Reviews submitted!</p>
+    <p class="hint" style="margin-bottom:20px;">Copy the code below and <strong>paste it as a reply in the Teams chat</strong> so your teacher can collect it.</p>
+    <div class="code-box" id="sub-code">${esc(S.rev.code)}</div>
+    <div class="btn-row" style="justify-content:center;margin-top:10px;">
+      <button class="btn-copy" onclick="doCopySub()">Copy my code</button>
+      <span id="sub-ok" style="font-size:13px;color:var(--success);display:none;">Copied!</span>
+    </div>
+  </div>`;}
+
+// ── Render: Results ───────────────────────────────────────────────────
+function renderResults(){
+  if(!S.session)return`<div class="notice">No session active. Go to <strong>Setup</strong> first.</div>`;
+  const results=computeResults();
+  const hasResults=results&&S.res.parsed.length>0;
+  return`
+    <div class="session-bar">Session: <strong style="color:var(--text)">${esc(S.session.teamName)}</strong></div>
+    <div class="field">
+      <label class="lbl">Paste all student submission codes here</label>
+      <textarea rows="5" placeholder="Paste codes here — one per line or all at once"
+        oninput="S.res.input=this.value">${esc(S.res.input)}</textarea>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="parseSubmissions()">Load results</button>
+        ${hasResults?`
+          ${S.res.confirmReset
+            ?`<span style="font-size:13px;color:var(--danger);">Clear all?</span>
+               <button class="btn-danger" onclick="S.res.parsed=[];S.res.input='';S.res.reportCodes=null;S.res.confirmReset=false;render()">Yes, clear</button>
+               <button class="btn-secondary" onclick="S.res.confirmReset=false;render()">Cancel</button>`
+            :`<button class="btn-danger" onclick="S.res.confirmReset=true;render()">Clear</button>`}`:''}
+      </div>
+    </div>
+    ${S.res.error?`<div class="error">${esc(S.res.error)}</div>`:''}
+    ${hasResults?`
+      <div class="metrics">
+        <div class="metric"><div class="metric-val">${S.res.parsed.length}</div><div class="metric-lbl">reviews loaded</div></div>
+        <div class="metric"><div class="metric-val">${S.session.members.length}</div><div class="metric-lbl">team members</div></div>
+      </div>
+      ${S.session.members.map(m=>{
+        const r=results[m];
+        const overall=avg(r.criteriaScores.flat());
+        const cnt=r.criteriaScores[0]?.length||0;
+        return`<div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar">${initials(m)}</div>
+              <span style="font-weight:600;font-size:15px;">${esc(m)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge-info">${cnt} review${cnt!==1?'s':''}</span>
+              ${overall>0?`<span class="score-big">${overall.toFixed(1)}<span class="score-sm">/5</span></span>`:''}
+            </div>
+          </div>
+          ${S.session.criteria.map((c,i)=>{const a=avg(r.criteriaScores[i]);return`
+            <div class="bar-row">
+              <div class="bar-lbl"><span>${esc(c)}</span><span>${r.criteriaScores[i].length?a.toFixed(1):'—'}</span></div>
+              <div class="bar-bg"><div class="bar-fill" style="width:${r.criteriaScores[i].length?(a/5*100).toFixed(0):0}%"></div></div>
+            </div>`;}).join('')}
+          ${r.badgesReceived.length?`
+            <div class="divider"></div>
+            <div class="section-lbl">Badges received</div>
+            <div style="display:flex;flex-wrap:wrap;">
+              ${r.badgesReceived.map(b=>`<span class="badge-pill">${b.badge.emoji} ${esc(b.badge.label)}</span>`).join('')}
+            </div>`:''}
+          ${r.feedbacks.length?`
+            <div class="divider"></div>
+            <div class="section-lbl">Written feedback</div>
+            ${r.feedbacks.map(f=>`<div class="feedback-item">${esc(f)}</div>`).join('')}`:''}
+        </div>`;}).join('')}
+      <hr class="divider">
+      <p class="hint">Generate a personal report code for each student. <strong>Send each code privately</strong> (Teams DM) — students paste their code in the <strong>My Report</strong> tab to see their own feedback.</p>
+      <button class="btn-primary" onclick="generatePersonalCodes()">Generate personal report codes</button>
+      ${S.res.reportCodes?`
+        <div style="margin-top:16px;border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;">
+          ${S.session.members.map((m,i)=>`
+            <div class="report-code-row" style="${i===S.session.members.length-1?'border:none':''}">
+              <div style="display:flex;align-items:center;gap:8px;min-width:130px;">
+                <div class="avatar" style="width:28px;height:28px;font-size:11px;">${initials(m)}</div>
+                <span class="report-code-name" style="min-width:auto;">${esc(m)}</span>
+              </div>
+              <span class="report-code-val">${esc(S.res.reportCodes[m])}</span>
+              <button class="btn-copy" style="padding:5px 10px;font-size:12px;flex-shrink:0;" onclick="doCopyReport('${m.replace(/'/g,"\\'")}')">Copy</button>
+              <span id="rpt-ok-${i}" style="font-size:12px;color:var(--success);display:none;flex-shrink:0;">✓</span>
+            </div>`).join('')}
+        </div>`:''}
+    `:`${!S.res.error?`<p class="hint">Paste student submission codes above and click "Load results".</p>`:''}`}`;
+}
+
+// ── Render: My Report ─────────────────────────────────────────────────
+function renderMyReport(){
+  const d=S.rpt.data;
+  return`
+    ${!d?`
+      <p class="hint">Your teacher will send you a personal report code privately. Paste it below to see your feedback.</p>
+      ${S.rpt.error?`<div class="error">${esc(S.rpt.error)}</div>`:''}
+      <div class="field">
+        <label class="lbl">Your personal report code</label>
+        <textarea rows="4" placeholder="Paste your code here…" oninput="S.rpt.input=this.value">${esc(S.rpt.input)}</textarea>
+      </div>
+      <button class="btn-primary" onclick="loadReport()">View my report</button>`
+    :`
+      <div class="session-bar"><strong style="color:var(--text)">${esc(d.name)}</strong> — ${esc(d.teamName)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <span style="font-weight:600;font-size:15px;">Your scores</span>
+        <span class="badge-info">${d.reviewCount} peer${d.reviewCount!==1?'s':''} reviewed you</span>
+      </div>
+      ${d.criteria.map((c,i)=>{const a=d.criteriaAvgs[i];return`
+        <div class="bar-row">
+          <div class="bar-lbl"><span>${esc(c)}</span><span>${a>0?a.toFixed(1):'—'}</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${a>0?(a/5*100).toFixed(0):0}%"></div></div>
+        </div>`;}).join('')}
+      ${d.badges&&d.badges.length?`
+        <hr class="divider">
+        <div style="font-weight:600;font-size:15px;margin-bottom:10px;">Your badges</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:10px;">Badges are anonymous in this version.</p>
+        <div style="display:flex;flex-wrap:wrap;">
+          ${d.badges.map(b=>`<span class="badge-pill">${b.emoji} ${esc(b.label)}</span>`).join('')}
+        </div>`:''}
+      ${d.feedbacks&&d.feedbacks.length?`
+        <hr class="divider">
+        <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Written feedback</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:10px;">All feedback is anonymous. Use it to identify action points for yourself.</p>
+        ${d.feedbacks.map(f=>`<div class="feedback-item">${esc(f)}</div>`).join('')}`:''}
+      <div style="margin-top:20px;">
+        <button class="btn-secondary" onclick="S.rpt.data=null;S.rpt.input='';render()">Load a different code</button>
+      </div>`}`;
+}
+
+// ── Main render ───────────────────────────────────────────────────────
+function render(){
+  const tabs=[
+    {id:'setup',label:'Setup'},
+    {id:'review',label:'Review'},
+    {id:'results',label:'Results'},
+    {id:'report',label:'My Report'},
+  ];
+  document.getElementById('app').innerHTML=`
+    <div class="header">
+      <h1>Peer Review</h1>
+      ${S.session?`<div class="sub">${esc(S.session.teamName)}</div>`:''}
+    </div>
+    <div class="tabs">
+      ${tabs.map(t=>`<button class="tab ${S.view===t.id?'active':''}" onclick="setView('${t.id}')">${t.label}</button>`).join('')}
+    </div>
+    <div>
+      ${S.view==='setup'?renderSetup():''}
+      ${S.view==='review'?renderReview():''}
+      ${S.view==='results'?renderResults():''}
+      ${S.view==='report'?renderMyReport():''}
+    </div>`;
+}
+
+// ── Global handlers ───────────────────────────────────────────────────
+window.S=S;
+window.setView=setView;
+window.createSession=createSession;
+window.resetSetup=resetSetup;
+window.togglePeer=togglePeer;
+window.startReview=startReview;
+window.setPeerScore=setPeerScore;
+window.setPeerBadge=setPeerBadge;
+window.updateFeedback=updateFeedback;
+window.nextPeer=nextPeer;
+window.prevPeer=prevPeer;
+window.parseSubmissions=parseSubmissions;
+window.generatePersonalCodes=generatePersonalCodes;
+window.loadReport=loadReport;
+
+window.doCopyShare=async function(){await copy(S.shareUrl);showCopied('copy-ok');};
+window.doCopySub=async function(){await copy(S.rev.code);showCopied('sub-ok');};
+window.doCopyReport=async function(name){
+  if(!S.res.reportCodes)return;
+  await copy(S.res.reportCodes[name]);
+  const idx=S.session.members.indexOf(name);
+  showCopied('rpt-ok-'+idx);
+};
+
+// ── Init ──────────────────────────────────────────────────────────────
+if(typeof microsoftTeams!=='undefined'){
+  try{microsoftTeams.app.initialize().then(()=>{
+    microsoftTeams.app.notifyAppLoaded();
+    microsoftTeams.app.notifySuccess();
+  }).catch(()=>{});}catch(e){}
+}
+readHash();
+render();
+
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@microsoft/teams-js@2.22.0/dist/MicrosoftTeams.min.js" crossorigin="anonymous"></script>
+</body>
+</html>
