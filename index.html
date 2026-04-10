@@ -692,6 +692,8 @@ function render(){
 }
 
 // ── Globals ───────────────────────────────────────────────────────────
+// render, cp, flash MUST be on window — all inline onclick/onchange handlers run in global scope
+window.render=render;window.cp=cp;window.flash=flash;
 window.S=S;window.setView=setView;window.createSession=createSession;window.resetSetup=resetSetup;
 window.togglePeer=togglePeer;window.startReview=startReview;
 window.nextPeer=nextPeer;window.prevPeer=prevPeer;
