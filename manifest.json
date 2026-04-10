@@ -6,9 +6,9 @@
   "packageName": "nl.buas.peerreview",
   "developer": {
     "name": "BUas",
-    "websiteUrl": "https://YOUR-DOMAIN-HERE",
-    "privacyUrl": "https://YOUR-DOMAIN-HERE",
-    "termsOfUseUrl": "https://YOUR-DOMAIN-HERE"
+    "websiteUrl": "https://bonewald25.github.io/peer-reviews/",
+    "privacyUrl": "https://bonewald25.github.io/peer-reviews/",
+    "termsOfUseUrl": "https://bonewald25.github.io/peer-reviews/"
   },
   "name": {
     "short": "Peer Review",
@@ -27,8 +27,8 @@
     {
       "entityId": "peer-review-main",
       "name": "Peer Review",
-      "contentUrl": "https://YOUR-DOMAIN-HERE/index.html",
-      "websiteUrl": "https://YOUR-DOMAIN-HERE/index.html",
+      "contentUrl": "https://bonewald25.github.io/peer-reviews/index.html",
+      "websiteUrl": "https://bonewald25.github.io/peer-reviews/index.html",
       "scopes": ["personal", "team", "groupchat"]
     }
   ],
@@ -37,7 +37,7 @@
     "messageTeamMembers"
   ],
   "validDomains": [
-    "YOUR-DOMAIN-HERE"
+    "https://bonewald25.github.io/peer-reviews/"
   ],
   "showLoadingIndicator": true
 }
